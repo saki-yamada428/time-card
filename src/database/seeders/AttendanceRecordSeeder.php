@@ -19,26 +19,15 @@ class AttendanceRecordSeeder extends Seeder
     {
         $users = User::all();
 
-        $start = Carbon::parse('2024-01-01');
-        $end   = Carbon::parse('2024-03-31');
-
         foreach ($users as $user) {
+            $start = Carbon::parse('2026-04-01');
+            $end   = Carbon::parse('2026-06-30');
 
-            $date = $start->copy();
-
-            while ($date->lte($end)) {
-
-                if ($date->isWeekend()) {
-                    $date->addDay();
-                    continue;
-                }
-
+            for ($date = $start; $date->lte($end); $date->addDay()) {
                 AttendanceRecord::factory()->create([
                     'user_id' => $user->id,
-                    'date' => $date->toDateString(),
+                    'date'    => $date->toDateString(),
                 ]);
-
-                $date->addDay();
             }
         }
     }

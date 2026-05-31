@@ -34,6 +34,9 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
+        // ★ 新規登録後に login_type をセット
+        session(['login_type' => 'user']);
+
         return User::create([
             'name' => $input['name'],
             'email' => $input['email'],

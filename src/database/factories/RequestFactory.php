@@ -21,7 +21,7 @@ class RequestFactory extends Factory
     {
         return [
             'attendance_id' => AttendanceRecord::factory(),
-            'user_id' => User::factory(),
+            // 'user_id' => User::factory(),
             'before_data' => [],
             'after_data' => [],
             'approval_status' => 'pending',

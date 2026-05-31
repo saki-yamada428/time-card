@@ -24,14 +24,14 @@ return new class extends Migration
             $table->text('note')->nullable();
 
             // 承認状態
-            $table->enum('approval_status', ['pending', 'approved', 'rejected'])
-                    ->default('pending');
+            // $table->enum('approval_status', ['pending', 'approved', 'rejected'])
+            //         ->default('pending');
 
             // 承認者（未承認なら null）
-            $table->foreignId('approved_by')->nullable()->constrained('users');
+            // $table->foreignId('approved_by')->nullable()->constrained('users');
 
             // 承認日時
-            $table->timestamp('approved_at')->nullable();
+            // $table->timestamp('approved_at')->nullable();
 
             $table->timestamps();
         });

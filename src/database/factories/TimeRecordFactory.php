@@ -22,7 +22,7 @@ class TimeRecordFactory extends Factory
             'attendance_id' => AttendanceRecord::factory(),
             'type'          => fake()->randomElement([
                                 'work_start','break_start','break_end','work_end']),
-            'timestamp' => fake()->dateTime(),
+            'timestamp' => fake()->dateTimeBetween('2026-04-01','2026-06-30'),
         ];
     }
 }

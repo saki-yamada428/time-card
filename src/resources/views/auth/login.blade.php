@@ -58,5 +58,7 @@
     <div class="register__link">
         <a class="register__button-submit" href="/register">会員登録はこちら</a>
     </div>
+
+    <a href="/admin/login">管理者ログイン</a>
 </div>
 @endsection

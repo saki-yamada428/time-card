@@ -12,7 +12,7 @@
     </div>
 
     <!-- フォーム -->
-    <form class="form" action="/login" method="POST">
+    <form class="form" action="/admin/login" method="POST">
         @csrf
         <!-- メール -->
         <div class="form__group">
@@ -53,6 +53,8 @@
             <button class="form__button-submit" type="submit">管理者ログインする</button>
         </div>
     </form>
+
+    <a href="/login">一般ログイン</a>
 
     <!-- 登録ページ移動 -->
     <!-- <div class="register__link">

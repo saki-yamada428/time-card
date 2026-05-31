@@ -24,8 +24,8 @@ class TimeRecordSeeder extends Seeder
 
             $events = [
                 ['type' => 'work_start',  'time' => '09:00'],
-                ['type' => 'break_start', 'time' => '12:00'],
-                ['type' => 'break_end',   'time' => '13:00'],
+                ['type' => 'break_start1', 'time' => '12:00'],
+                ['type' => 'break_end1',   'time' => '13:00'],
                 ['type' => 'work_end',    'time' => '18:00'],
             ];
 

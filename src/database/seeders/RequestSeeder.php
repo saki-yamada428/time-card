@@ -28,8 +28,8 @@ class RequestSeeder extends Seeder
                 ->timestamp
                 ->toDateTimeString();
 
-            // 修正後のデータ（例：9:00 に直す）
-            $afterStart = $attendance->date . ' 09:00:00';
+            // 修正後のデータ（例：8:00 に直す）
+            $afterStart = $attendance->date . ' 08:00:00';
 
             Request::factory()->create([
                 'attendance_id' => $attendance->id,

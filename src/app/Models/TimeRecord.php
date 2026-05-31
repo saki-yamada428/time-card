@@ -13,6 +13,13 @@ class TimeRecord extends Model
         'timestamp' => 'datetime',
     ];
 
+    // 書き変え可能
+    protected $fillable = [
+        'attendance_id',
+        'type',
+        'timestamp',
+    ];
+
     // リレーション
     public function attendanceRecords(){
         return $this->belongsTo(AttendanceRecord::class,'attendance_id');

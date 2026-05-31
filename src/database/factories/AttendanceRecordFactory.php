@@ -20,12 +20,12 @@ class AttendanceRecordFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
-            'date' => fake()->date(),
+            // 'user_id' => User::factory(),
+            'date' => fake()->dateTimeBetween('2026-04-01', '2026-06-30')->format('Y-m-d'),
             'note' => null,
-            'approval_status' => 'pending',
-            'approved_by' => null,
-            'approved_at' => null,
+            // 'approval_status' => 'pending',
+            // 'approved_by' => null,
+            // 'approved_at' => null,
         ];
     }
 }

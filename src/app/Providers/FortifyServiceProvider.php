@@ -6,7 +6,6 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
-
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,18 +14,13 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
 
-use App\Actions\Fortify\LoginResponse;
-use App\Actions\Fortify\RegisterResponse;
-use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
-use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
-use Laravel\Fortify\Contracts\LogoutResponse;
-
-// バリデーション
-use Illuminate\Support\Facades\Validator;
+// 追記
+use Laravel\Fortify\Contracts\LoginResponse;
+use App\Actions\Fortify\LoginResponse as CustomLoginResponse;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use App\Models\User;
-use App\Http\Requests\LoginRequest;
-use App\Http\Requests\RegisterRequest;
+use Laravel\Fortify\Contracts\LogoutResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -35,17 +29,30 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // 管理者ログイン設定
+        // $this->app->instance(LoginResponse::class, new class implements LoginResponse {
+
+        //     public function toResponse($request)
+        //     {
+        //         $user = auth()->user();
+
+        //         if ($user->role === 'admin') {
+        //             return redirect('/admin/attendance/list');
+        //         }else{
+        //             throw ValidationException::withMessages([
+        //                 'email' => '一般ユーザーではログインできません。'
+        //             ]);
+        //         }
+
+        //         return redirect('/admin/login');
+        //     }
+        // });
+
         // ログアウト後の遷移先
-        $this->app->singleton(
-            LogoutResponseContract::class, LogoutResponse::class);
+        // $this->app->singleton(
+        //     LogoutResponseContract::class, LogoutResponse::class);
 
-        // ログイン後
-        $this->app->singleton(
-            LoginResponseContract::class, LoginResponse::class);
-
-        // 新規登録後
-        $this->app->singleton(
-            RegisterResponseContract::class, RegisterResponse::class);
+        $this->app->singleton(LoginResponse::class, CustomLoginResponse::class);
     }
 
     /**
@@ -53,61 +60,65 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // ▼ ログイン処理（メール認証なし）
-        Fortify::authenticateUsing(function (Request $request) {
-
-            // バリデーション
-            app(LoginRequest::class)->validateResolved();
-
-            // 認証処理
-            $user = User::where('email', $request->email)->first();
-
-            if ($user && Hash::check($request->password, $user->password)) {
-                return $user;
-            }
-
-            // return null;
-        });
-
-        // ▼ 新規登録処理
         Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
+        Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
+        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
-        // ▼ ログインレートリミッター（Laravel12でも必要）
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::lower($request->email).'|'.$request->ip();
-            return Limit::perMinute(10)->by($throttleKey);
+            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+
+            return Limit::perMinute(5)->by($throttleKey);
         });
 
-        // ▼ 追加：Blade のログイン・登録画面を使う設定
-        // ログイン後のリダイレクト先
-        Fortify::redirects('login', '/attendance');
-
-        // ログイン画面の表示
-        Fortify::loginView(function () {
-            return view('auth.login');
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
 
-        // 新規登録画面の表示（Web.phpの代わり）
+        RateLimiter::for('passkeys', function (Request $request) {
+            $credentialId = $request->input('credential.id');
+
+            return Limit::perMinute(10)->by(
+                ($credentialId ?: $request->session()->getId()).'|'.$request->ip()
+            );
+        });
+
+        // 新規登録用
         Fortify::registerView(function () {
             return view('auth.register');
         });
 
-        // 新規登録後のリダイレクト先
-        Fortify::redirects('register','/attendance');
+        // ログイン用ページ
+        Fortify::loginView(function () {
+            return view('auth.login');
+        });
 
-        \Log::info('Fortify boot start');
+        // 管理者ログインページで一般ユーザーがログインしようとしたとき
+        // Fortify::authenticateUsing(function (Request $request) {
 
+        //     $user = User::where('email', $request->email)->first();
+
+        //     if (
+        //         $user &&
+        //         Hash::check($request->password, $user->password)
+        //     ) {
+
+        //         // 管理者ログインページの場合
+        //         if ($request->is('admin/login')) {
+
+        //             if ($user->role !== 'admin') {
+
+        //                 throw ValidationException::withMessages([
+        //                     'email' => '一般ユーザーではログインできません。'
+        //                 ]);
+        //             }
+        //         }
+
+        //         return $user;
+        //     }
+
+        //     return null;
+        // });
     }
 }
-
-
-// use Laravel\Fortify\Fortify;
-
-// public function boot(): void
-// {
-//     Fortify::loginView(fn () => view('auth.login'));
-//     Fortify::registerView(fn () => view('auth.register'));
-
-//     Fortify::redirects('login', '/attendance');
-//     Fortify::redirects('register', '/attendance');
-// }

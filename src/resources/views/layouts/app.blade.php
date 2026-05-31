@@ -17,40 +17,56 @@
                     <img src="{{ asset('png/COACHTECHヘッダーロゴ.png') }}" alt="logo" class="logo">
                 </a>
 
-                <!-- {{-- @if (!request()->is('login','register','admin/login','email/verify')) --}}-->
                 <nav>
                     <ul class="header-nav">
                         <div class="header-nav__right">
-                            <!-- 勤怠ボタン -->
-                            <li class="header-nav__item">
-                                <a class="header-nav__link" href="/attendance">勤怠</a>
-                            </li>
+                            <!-- 一般ログイン-->
+                                @if(session('login_type') === 'user')
+                                    <!-- 勤怠ボタン -->
+                                    <li class="header-nav__item">
+                                        <a class="header-nav__link" href="{{ route('attendance.home') }}">勤怠</a>
+                                    </li>
 
-                            <!-- 勤怠一覧ボタン -->
-                            <li class="header-nav__item">
-                                <a class="header-nav__link" href="/attendance/list">勤怠一覧</a>
-                            </li>
+                                    <!-- 勤怠一覧ボタン -->
+                                    <li class="header-nav__item">
+                                        <a class="header-nav__link" href="{{ route('attendance.list') }}">勤怠一覧</a>
+                                    </li>
 
-                            <!-- 申請ボタン -->
-                            <li class="header-nav__item">
-                                <a class="header-nav__link" href="/mypage">申請</a>
-                            </li>
+                                    <!-- 申請ボタン -->
+                                    <li class="header-nav__item">
+                                        <a class="header-nav__link" href="{{ route('request.list') }}">申請</a>
+                                    </li>
 
-                            <!-- スタッフ一覧ボタン -->
-                            <li class="header-nav__item">
-                                <a class="header-nav__link" href="/mypage">スタッフ一覧</a>
-                            </li>
+                                    <!-- ログアウトボタン -->
+                                    <form method="POST" action="/logout">
+                                        @csrf
+                                        <button class="header-nav__button">ログアウト</button>
+                                    </form>
+                                @endif
 
-                            <!-- 申請一覧ボタン -->
-                            <li class="header-nav__item">
-                                <a class="header-nav__link" href="/mypage">申請一覧</a>
-                            </li>
+                                @if(session('login_type') === 'admin')
+                                    <!-- 管理者ログイン -->
+                                    <!-- 勤怠一覧ボタン -->
+                                    <li class="header-nav__item">
+                                        <a class="header-nav__link" href="{{ route('admin.attendance.list') }}">勤怠一覧</a>
+                                    </li>
 
-                            <!-- ログアウトボタン -->
-                            <form method="POST" action="/logout">
-                                @csrf
-                                <button class="header-nav__button">ログアウト</button>
-                            </form>
+                                    <!-- スタッフ一覧ボタン -->
+                                    <li class="header-nav__item">
+                                        <a class="header-nav__link" href="{{ route('admin.staff.list') }}">スタッフ一覧</a>
+                                    </li>
+
+                                    <!-- 申請一覧ボタン -->
+                                    <li class="header-nav__item">
+                                        <a class="header-nav__link" href="{{ route('request.list') }}">申請一覧</a>
+                                    </li>
+
+                                    <!-- ログアウトボタン -->
+                                    <form method="POST" action="/logout">
+                                        @csrf
+                                        <button class="header-nav__button">ログアウト</button>
+                                    </form>
+                                @endif
                         </div>
                     </ul>
                 </nav>

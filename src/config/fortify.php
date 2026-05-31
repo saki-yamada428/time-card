@@ -179,9 +179,4 @@ return [
 
     // ログアウト後のリダイレクト先
     'redirects' => ['logout' => 'login',],
-
-    'rate_limiting' => [
-        'login' => true,
-    ],
-
 ];

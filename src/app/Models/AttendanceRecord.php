@@ -9,6 +9,13 @@ class AttendanceRecord extends Model
 {
     use HasFactory;
 
+    // 書き変え可能
+    protected $fillable = [
+        'user_id',
+        'date',
+        'note',
+    ];
+
     // リレーション
     public function user(){
         return $this->belongsTo(User::class);
@@ -22,7 +29,7 @@ class AttendanceRecord extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
-    public function requests(){
-        return $this->hasMany(Request::class,'attendance_id');
+    public function request(){
+        return $this->hasOne(Request::class,'attendance_id');
     }
 }

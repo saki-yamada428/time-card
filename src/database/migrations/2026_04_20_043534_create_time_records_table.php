@@ -20,7 +20,7 @@ return new class extends Migration
                 ->onDelete('cascade');
 
             // イベント種別
-            $table->enum('type', ['work_start', 'work_end', 'break_start', 'break_end']);
+            $table->enum('type', ['work_start','work_end','break_start1','break_end1','break_start2','break_end2']);
 
             // イベントの時刻
             $table->timestamp('timestamp');
